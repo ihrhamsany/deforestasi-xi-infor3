@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyek Analisis Data: Deforestasi</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: {
+                            light: '#40916c',
+                            DEFAULT: '#2d6a4f',
+                            dark: '#1b4332'
+                        },
+                        earth: {
+                            light: '#b08968',
+                            DEFAULT: '#9c6644',
+                            dark: '#7f4f24'
+                        },
+                        alert: {
+                            light: '#ffb703',
+                            DEFAULT: '#fb8500',
+                            dark: '#e85d04'
+                        }
+                    },
+                    fontFamily: {
+                        'heading': ['Montserrat', 'sans-serif'],
+                        'body': ['Open Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Glassmorphism */
+        body {
+            background: linear-gradient(-45deg, #0a2e1c, #1b4332, #2d6a4f, #0b2115, #143a25);
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite;
+            background-attachment: fixed;
+            color: #f8f9fa;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -1;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        .slide-up { animation: slideUp 0.6s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.5s ease-out; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: #40916c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d6a4f; }
+        
+        /* Form Inputs */
+        .glass-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #40916c;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Quiz Radio Buttons Custom */
+        .quiz-option input[type="radio"]:checked + div {
+            background-color: rgba(45, 106, 79, 0.8);
+            border-color: #40916c;
+        }
+        
+        /* Toast Notification */
+        #toast-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+        }
+        .toast {
+            min-width: 250px; margin-top: 10px; padding: 15px 20px;
+            border-radius: 8px; color: white; display: flex; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            animation: slideUp 0.3s ease-out forwards;
+        }
+        .toast.success { background: rgba(45, 106, 79, 0.9); border-left: 5px solid #40916c; }
+        .toast.error { background: rgba(156, 102, 68, 0.9); border-left: 5px solid #fb8500; }
+    </style>
+</head>
+<body class="font-body antialiased min-h-screen flex flex-col">
+
+    <div class="bg-pattern"></div>
+
+    <!-- Navigation -->
+    <nav class="glass sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-leaf text-forest-light text-2xl"></i>
+                    <span class="font-heading font-bold text-xl tracking-wide">Data<span class="text-forest-light">Forest</span></span>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-2">
+                        <button onclick="navigate('beranda')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="beranda"><i class="fa-solid fa-house mr-1"></i> Beranda</button>
+                        <button onclick="navigate('panduan')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="panduan"><i class="fa-solid fa-book mr-1"></i> Panduan</button>
+                        <button onclick="navigate('dashboard')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="dashboard"><i class="fa-solid fa-chart-line mr-1"></i> Dashboard</button>
+                        <button onclick="navigate('kuis')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="kuis"><i class="fa-solid fa-list-check mr-1"></i> Kuis</button>
+                        <button onclick="navigate('refleksi')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="refleksi"><i class="fa-solid fa-pen-to-square mr-1"></i> Refleksi</button>
+                        <button onclick="navigate('guru')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-earth hover:text-white transition" data-target="guru"><i class="fa-solid fa-chalkboard-user mr-1"></i> Guru</button>
+                        <button onclick="navigate('nilai')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-alert hover:text-white transition" data-target="nilai"><i class="fa-solid fa-trophy mr-1"></i> Nilai</button>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-300 hover:text-white hover:bg-forest focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-white/10 absolute w-full max-h-[80vh] overflow-y-auto">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigate('beranda'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-house w-6"></i> Beranda</button>
+                <button onclick="navigate('panduan'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-book w-6"></i> Panduan Proyek</button>
+                <button onclick="navigate('dashboard'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-chart-line w-6"></i> Dashboard Data</button>
+                <button onclick="navigate('kuis'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-list-check w-6"></i> Kuis Evaluasi</button>
+                <button onclick="navigate('refleksi'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-pen-to-square w-6"></i> Ruang Refleksi</button>
+                <button onclick="navigate('guru'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-earth"><i class="fa-solid fa-chalkboard-user w-6"></i> Akses Guru</button>
+                <button onclick="navigate('nilai'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-alert"><i class="fa-solid fa-trophy w-6"></i> Papan Nilai</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- 1. BERANDA -->
+        <section id="beranda" class="page-section active">
+            <div class="text-center mb-12 slide-up">
+                <span class="text-alert font-semibold tracking-wider uppercase text-sm mb-2 block">Bab VI Informatika SMA Kelas XI</span>
+                <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4">Hutanku Dulu, Kini, dan <br><span class="text-forest-light">yang Akan Datang</span></h1>
+                <p class="text-lg text-gray-300 max-w-3xl mx-auto glass p-6 rounded-xl border-l-4 border-alert mt-6">
+                    <i class="fa-solid fa-circle-exclamation text-alert mr-2"></i>
+                    <strong>Apersepsi Krisis:</strong> Tahukah Anda? Hutan di bumi saat ini <strong>hanya tersisa sekitar 31%</strong> dari luasan sebelum era pertanian meluas. Melalui proyek ini, kita akan menggunakan analisis data komputasional untuk memahami dan mencari solusi atas krisis deforestasi.
+                </p>
+            </div>
+
+            <h2 class="text-2xl font-heading font-semibold mb-6 text-center">Tahapan Proyek Analisis Data</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="beranda-cards">
+                <!-- Cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- 2. PANDUAN PROYEK -->
+        <section id="panduan" class="page-section">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-heading font-bold text-forest-light mb-2"><i class="fa-solid fa-route mr-2"></i> Peta Jalan Proyek</h2>
+                <p class="text-gray-400">Klik pada setiap tahapan untuk melihat panduan detail dan tugas kelompok Anda.</p>
+            </div>
+            
+            <div class="relative">
+                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-forest-dark opacity-50 rounded"></div>
+                <div id="timeline-container" class="space-y-8">
+                    <!-- Timeline items injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DASHBOARD DATA -->
+        <section id="dashboard" class="page-section">
+            <div class="glass p-6 md:p-8 rounded-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 border-b border-white/10 pb-4">
+                    <div>
+                        <h2 class="text-3xl font-heading font-bold text-forest-light"><i class="fa-solid fa-chart-pie mr-2"></i> Visualisasi Deforestasi</h2>
+                        <p class="text-sm text-gray-400 mt-1">Data Dummy Kehilangan Luas Hutan (Hektar) di Indonesia 2015-2023</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <button onclick="toggleChartType()" class="glass hover:bg-forest px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate"></i> Ganti Tipe Grafik
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative h-[60vh] w-full">
+                    <canvas id="deforestationChart"></canvas>
+                </div>
+                
+                <div class="mt-6 bg-alert/20 border border-alert/50 p-4 rounded-lg text-sm text-gray-200">
+                    <i class="fa-solid fa-lightbulb text-alert mr-2"></i> <strong>Analisis Komputasional:</strong> Grafik di atas merupakan artefak komputasional yang mengubah data mentah menjadi informasi visual. Amati tren kenaikan/penurunan untuk mengambil kesimpulan.
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. KUIS EVALUASI -->
+        <section id="kuis" class="page-section">
+            <div class="max-w-4xl mx-auto glass p-6 md:p-8 rounded-2xl">
+                <div class="text-center mb-8 border-b border-white/10 pb-6">
+                    <h2 class="text-3xl font-heading font-bold text-alert-light"><i class="fa-solid fa-list-check mr-2"></i> Kuis HOTS Analisis Data</h2>
+                    <p class="text-gray-400 text-sm mt-2">Jawablah 20 pertanyaan berikut untuk menguji pemahaman Anda. Pastikan identitas sama dengan form refleksi.</p>
+                </div>
+
+                <form id="kuisForm" onsubmit="submitKuis(event)">
+                    <!-- Identitas -->
+                    <div class="bg-black/20 p-6 rounded-xl border border-white/10 mb-8">
+                        <h3 class="text-xl font-semibold mb-4 text-forest-light">Data Diri (Kuis)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                                <input type="text" id="k_nama" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="Nama Anda">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">No Absen</label>
+                                <input type="number" id="k_absen" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="01">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Kelompok</label>
+                                <select id="k_kelompok" required class="w-full glass-input rounded-lg px-4 py-2">
+                                    <option value="" disabled selected>Pilih...</option>
+                                    <option value="Kelompok 1" class="text-black">Kelompok 1</option>
+                                    <option value="Kelompok 2" class="text-black">Kelompok 2</option>
+                                    <option value="Kelompok 3" class="text-black">Kelompok 3</option>
+                                    <option value="Kelompok 4" class="text-black">Kelompok 4</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soal Kuis Container -->
+                    <div id="quizContainer" class="space-y-8">
+                        <!-- Soal di-inject via JavaScript -->
+                    </div>
+
+                    <div class="mt-10 border-t border-white/10 pt-6 text-center">
+                        <button type="submit" id="btnSubmitKuis" class="bg-alert hover:bg-alert-dark text-white px-10 py-3 rounded-lg font-bold text-lg transition shadow-lg w-full md:w-auto">
+                            <i class="fa-solid fa-flag-checkered mr-2"></i> Kumpulkan Kuis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 5. RUANG REFLEKSI -->
+        <section id="refleksi" class="page-section">
+            <div class="max-w-3xl mx-auto glass p-8 rounded-2xl">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-heading font-bold text-forest-light"><i class="fa-solid fa-brain mr-2"></i> Refleksi Individual</h2>
+                    <p class="text-gray-400 text-sm mt-2">Jawablah pertanyaan berikut dengan jujur berdasarkan pengalaman proyek Anda.</p>
+                </div>
+
+                <!-- Stepper -->
+                <div class="flex items-center justify-between mb-8 relative">
+                    <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-white/10 -z-10"></div>
+                    <div class="step-indicator active w-10 h-10 rounded-full bg-forest text-white flex items-center justify-center font-bold border-4 border-[#1b4332]" id="ind-1">1</div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-700 text-gray-400 flex items-center justify-center font-bold border-4 border-[#1b4332]" id="ind-2">2</div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-700 text-gray-400 flex items-center justify-center font-bold border-4 border-[#1b4332]" id="ind-3">3</div>
+                </div>
+
+                <form id="refleksiForm" onsubmit="submitRefleksi(event)">
+                    <!-- Step 1 -->
+                    <div class="form-step" id="step-1">
+                        <h3 class="text-xl font-semibold mb-4 border-b border-white/20 pb-2">Data Diri</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                                <input type="text" id="r_nama" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="Sama seperti saat Kuis">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">No Absen</label>
+                                    <input type="number" id="r_absen" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="01">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Kelompok</label>
+                                    <select id="r_kelompok" required class="w-full glass-input rounded-lg px-4 py-2">
+                                        <option value="" disabled selected>Pilih...</option>
+                                        <option value="Kelompok 1" class="text-black">Kelompok 1</option>
+                                        <option value="Kelompok 2" class="text-black">Kelompok 2</option>
+                                        <option value="Kelompok 3" class="text-black">Kelompok 3</option>
+                                        <option value="Kelompok 4" class="text-black">Kelompok 4</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 flex justify-end">
+                            <button type="button" onclick="nextStep(2)" class="bg-forest hover:bg-forest-light px-6 py-2 rounded-lg font-semibold transition">Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="form-step hidden" id="step-2">
+                        <h3 class="text-xl font-semibold mb-4 border-b border-white/20 pb-2">Refleksi Proyek</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Apakah Anda merasa tertantang dan puas mengerjakan proyek ini? Mengapa?</label>
+                                <textarea id="r_q1" required rows="3" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Apa bagian terkeren dari proyek ini menurut Anda?</label>
+                                <textarea id="r_q2" required rows="2" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Apa pengalaman paling mengasyikkan selama analisis data?</label>
+                                <textarea id="r_q3" required rows="2" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-8 flex justify-between">
+                            <button type="button" onclick="prevStep(1)" class="glass hover:bg-white/10 px-6 py-2 rounded-lg font-semibold transition"><i class="fa-solid fa-arrow-left mr-2"></i> Kembali</button>
+                            <button type="button" onclick="nextStep(3)" class="bg-forest hover:bg-forest-light px-6 py-2 rounded-lg font-semibold transition">Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="form-step hidden" id="step-3">
+                        <h3 class="text-xl font-semibold mb-4 border-b border-white/20 pb-2">Refleksi Peran & Kolaborasi</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Apa pengalaman paling tidak menyenangkan dalam proyek ini?</label>
+                                <textarea id="r_q4" required rows="2" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Apakah Anda senang dengan peran Anda di dalam tim? Jelaskan.</label>
+                                <textarea id="r_q5" required rows="2" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Adakah hal yang masih perlu diperbaiki untuk proyek selanjutnya?</label>
+                                <textarea id="r_q6" required rows="2" class="w-full glass-input rounded-lg px-4 py-2"></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-8 flex justify-between">
+                            <button type="button" onclick="prevStep(2)" class="glass hover:bg-white/10 px-6 py-2 rounded-lg font-semibold transition"><i class="fa-solid fa-arrow-left mr-2"></i> Kembali</button>
+                            <button type="submit" id="btnSubmitRefleksi" class="bg-alert hover:bg-alert-dark text-white px-8 py-2 rounded-lg font-bold transition shadow-lg"><i class="fa-solid fa-paper-plane mr-2"></i> Kirim Refleksi</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 6. HASIL REFLEKSI & KUIS (GURU) -->
+        <section id="guru" class="page-section">
+            <!-- Login Area -->
+            <div id="guruLoginArea" class="max-w-md mx-auto glass p-8 rounded-2xl text-center slide-up">
+                <div class="w-16 h-16 bg-earth mx-auto rounded-full flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-lock text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-heading font-bold mb-2">Akses Guru</h2>
+                <p class="text-gray-400 text-sm mb-6">Masukkan kata sandi untuk melihat data siswa.</p>
+                <form onsubmit="handleGuruLogin(event)">
+                    <input type="password" id="guruPassword" required class="w-full glass-input rounded-lg px-4 py-3 mb-4 text-center tracking-widest" placeholder="••••••••">
+                    <button type="submit" class="w-full bg-earth hover:bg-earth-dark text-white px-4 py-3 rounded-lg font-bold transition">Masuk</button>
+                </form>
+            </div>
+
+            <!-- Dashboard Area -->
+            <div id="guruDashboardArea" class="hidden glass p-6 md:p-8 rounded-2xl max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 border-b border-white/10 pb-4">
+                    <h2 class="text-2xl font-heading font-bold text-earth-light"><i class="fa-solid fa-users-gear mr-2"></i> Data Pembelajaran Siswa</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="renderGuruTable()" class="text-sm bg-blue-600/50 hover:bg-blue-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh</button>
+                        <button onclick="deleteAllSubmissions()" class="text-sm bg-red-600/50 hover:bg-red-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-trash mr-1"></i> Hapus Semua</button>
+                        <button onclick="logoutGuru()" class="text-sm bg-gray-600/50 hover:bg-gray-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-sign-out-alt mr-1"></i> Keluar</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                            <tr class="bg-black/30 text-sm uppercase tracking-wider text-gray-300">
+                                <th class="p-4 rounded-tl-lg">Nama Siswa</th>
+                                <th class="p-4">Kelp.</th>
+                                <th class="p-4 text-center">Nilai Kuis</th>
+                                <th class="p-4 text-center">Status Refleksi / Proyek</th>
+                                <th class="p-4 rounded-tr-lg text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guruTableBody" class="text-sm">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. PAPAN NILAI -->
+        <section id="nilai" class="page-section">
+            <div class="glass p-6 md:p-8 rounded-2xl max-w-5xl mx-auto">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 rounded-full bg-alert/20 mb-4">
+                        <i class="fa-solid fa-trophy text-4xl text-alert"></i>
+                    </div>
+                    <h2 class="text-3xl font-heading font-bold text-alert-light">Papan Nilai Keseluruhan</h2>
+                    <p class="text-gray-400 text-sm mt-2">Daftar skor Kuis (otomatis) dan skor Proyek/Refleksi (manual dari guru).</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-black/30 border-b border-white/10 text-sm uppercase text-gray-300">
+                                <th class="p-4">Nama Siswa</th>
+                                <th class="p-4">Kelompok</th>
+                                <th class="p-4 text-center">Skor Kuis (HOTS)</th>
+                                <th class="p-4 text-center">Skor Proyek</th>
+                                <th class="p-4">Feedback Proyek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nilaiTableBody" class="text-sm divide-y divide-white/5">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass border-t border-white/10 mt-auto py-6 text-center text-sm text-gray-400">
+        <p>&copy; 2026 Media Belajar Informatika SMA. Kelas XI Infor3 TL SMAN 45 Jakarta.</p>
+    </footer>
+
+    <!-- MODAL OVERYLAYS -->
+    
+    <!-- Modal Panduan Detail -->
+    <div id="modalPanduan" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+        <div class="glass w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modalPanduanContent">
+            <div class="bg-forest p-4 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white font-heading" id="modalPanduanTitle">Judul</h3>
+                <button onclick="closeModal('modalPanduan')" class="text-white hover:text-alert transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-300 leading-relaxed mb-4" id="modalPanduanDesc">Deskripsi lengkap tugas di sini...</p>
+                <div class="bg-black/20 p-4 rounded-lg border border-white/10">
+                    <h4 class="font-semibold text-alert-light mb-2"><i class="fa-solid fa-list-check mr-2"></i> Checklist Output:</h4>
+                    <ul class="list-disc list-inside text-sm text-gray-300 space-y-1" id="modalPanduanOutput">
+                        <li>Item 1</li>
+                    </ul>
+                </div>
+                <div class="mt-6 text-right">
+                    <button onclick="closeModal('modalPanduan')" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition text-sm">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Penilaian Guru -->
+    <div id="modalNilai" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+        <div class="glass w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modalNilaiContent">
+            <div class="bg-earth p-4 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white font-heading">Berikan Penilaian Proyek</h3>
+                <button onclick="closeModal('modalNilai')" class="text-white hover:text-alert transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <p class="text-sm text-gray-400">Menilai siswa:</p>
+                    <p class="text-lg font-bold" id="m_n_nama">Nama Siswa</p>
+                </div>
+                
+                <div class="bg-black/20 p-3 rounded-lg mb-4 max-h-40 overflow-y-auto text-xs text-gray-300 border border-white/10 space-y-2" id="m_n_refleksi">
+                    <!-- Injected -->
+                </div>
+
+                <form id="formPenilaian" onsubmit="submitPenilaian(event)">
+                    <input type="hidden" id="m_n_id">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-1 text-alert-light">Skor Proyek (0-100)</label>
+                        <input type="number" id="m_n_skor" required min="0" max="100" class="w-full glass-input rounded-lg px-4 py-2 text-2xl font-bold text-center text-alert-light">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-1 text-alert-light">Asesmen Kualitatif (Feedback)</label>
+                        <textarea id="m_n_feedback" required rows="3" class="w-full glass-input rounded-lg px-4 py-2" placeholder="Tuliskan catatan apresiasi atau perbaikan..."></textarea>
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeModal('modalNilai')" class="glass hover:bg-white/10 px-4 py-2 rounded-lg transition text-sm">Batal</button>
+                        <button type="submit" class="bg-earth hover:bg-earth-light text-white px-6 py-2 rounded-lg font-bold transition shadow-lg">Simpan Nilai</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="flex flex-col items-end"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================
+           1. DATA & KONSTANTA
+        ========================================= */
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec"; // Contoh: "https://script.google.com/macros/s/AKfyc.../exec"
+        const GURU_PASSWORD = "Ihr@161073";
+
+        // Struktur Kurikulum Bab VI
+        const projectStages = [
+            { id: 1, title: "Mendefinisikan Masalah", icon: "fa-magnifying-glass", color: "text-blue-400", image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=500&q=80", desc: "Merumuskan latar belakang masalah krisis hutan dan menentukan pertanyaan panduan.", outputs: ["Dokumen rumusan masalah", "Pembagian peran anggota tim"] },
+            { id: 2, title: "Mengumpulkan Data", icon: "fa-database", color: "text-earth-light", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=500&q=80", desc: "Mencari sumber data primer/sekunder yang kredibel terkait luas lahan hutan dari tahun ke tahun.", outputs: ["Tabel data mentah (CSV/Excel)", "Daftar referensi sumber kredibel"] },
+            { id: 3, title: "Menganalisis & Memodelkan", icon: "fa-laptop-code", color: "text-alert-light", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=500&q=80", desc: "Membersihkan data dan menggunakan perkakas komputasi (Spreadsheet/Python) untuk mencari pola.", outputs: ["Data bersih", "Ringkasan statistik (Rata-rata kehilangan)"] },
+            { id: 4, title: "Memvisualisasikan", icon: "fa-chart-column", color: "text-forest-light", image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=500&q=80", desc: "Mengembangkan artefak komputasional berupa infografis atau dashboard interaktif untuk audiens.", outputs: ["Grafik/Chart interaktif", "Laporan/Infografis final"] }
+        ];
+
+        // Dummy Data Deforestasi Indonesia
+        const deforestasiData = {
+            labels: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+            values: [1090000, 629000, 480000, 439000, 462000, 115000, 113000, 107000, 114000] 
+        };
+
+        // Data 20 Soal Kuis HOTS (Opsi A-E)
+        const quizData = [
+            { q: "Data satelit menunjukkan laju deforestasi menurun tajam pasca 2020. Jika analis ingin memprediksi laju tahun 2030 menggunakan regresi linear sederhana pada SELURUH data (2015-2025), kelemahan utama dari pemodelan komputasional ini adalah...", options: ["A. Regresi linear tidak pernah bisa digunakan untuk prediksi kehutanan.", "B. Model akan sangat dipengaruhi oleh data masa lalu yang tinggi, mengabaikan perubahan tren/kebijakan terbaru secara drastis.", "C. Data satelit selalu memiliki nilai nol yang akan merusak algoritma matematika.", "D. Algoritma regresi akan menghasilkan angka negatif jika ada penurunan drastis.", "E. Regresi linear membutuhkan data minimal 50 tahun untuk dapat berjalan."], answer: 1 },
+            { q: "Anda menemukan baris data luas hutan dengan nilai 'NULL' pada tahun 2017 karena satelit terhalang awan. Langkah pembersihan data (data cleaning) komputasional terbaik agar analisis tren 10 tahun tidak rusak adalah...", options: ["A. Menghapus seluruh baris data tahun 2017.", "B. Mengubah nilai NULL menjadi angka 0 (Nol).", "C. Melakukan interpolasi nilai rata-rata dari tahun 2016 dan 2018 untuk mengisi nilai yang kosong.", "D. Membiarkan nilai NULL apa adanya agar software error dan memberi peringatan.", "E. Memasukkan angka acak yang besar agar grafiknya terlihat seimbang."], answer: 2 },
+            { q: "Manakah jenis visualisasi (Chart) yang paling efektif jika Anda diminta untuk membandingkan proporsi deforestasi yang terjadi antara Pulau Sumatera, Kalimantan, dan Papua pada satu tahun tertentu?", options: ["A. Line Chart (Grafik Garis)", "B. Scatter Plot (Diagram Pencar)", "C. Pie Chart (Diagram Lingkaran)", "D. Histogram", "E. Box Plot"], answer: 2 },
+            { q: "Dalam tahapan 'Mengumpulkan Data', seorang siswa mengambil data dari blog pribadi tanpa referensi institusi resmi dibanding mengambil dari API website Kementerian LHK. Dari sudut pandang inkuiri komputasional, apa masalah terbesar dari tindakan ini?", options: ["A. Data blog lebih sulit disalin ke Excel.", "B. Blog pribadi menggunakan format JSON yang tidak kompatibel.", "C. Validitas dan reliabilitas data tidak dapat dipertanggungjawabkan kebenarannya.", "D. Kementerian LHK memungut biaya untuk data mereka.", "E. Ukuran file dari blog biasanya terlalu besar untuk dianalisis."], answer: 2 },
+            { q: "Berdasarkan grafik deforestasi di Dashboard, terjadi lonjakan tinggi di 2015. Berpikir komputasional menuntut kita mencari 'pattern'. Jika lonjakan ini berkorelasi dengan fenomena El Niño parah, kesimpulan HOTS yang dapat ditarik adalah...", options: ["A. El Niño adalah satu-satunya penyebab deforestasi di Indonesia.", "B. Fenomena iklim global dapat bertindak sebagai anomali yang memperburuk laju kehilangan hutan berbasis data.", "C. Data di tahun 2015 pasti salah input karena terlalu tinggi.", "D. Pengolahan data gagal membaca sensor cuaca.", "E. Kita harus menghapus data 2015 agar grafik terlihat lebih stabil."], answer: 1 },
+            { q: "Jika Anda ingin mengetahui korelasi antara 'Luas Lahan Sawit (Hektar)' dan 'Luas Deforestasi (Hektar)' di 34 Provinsi, teknik pemodelan apa yang paling tepat untuk menguji hipotesis tersebut?", options: ["A. Membuat Pie chart per provinsi.", "B. Analisis Sentimen pada media sosial.", "C. Membuat Scatter Plot (diagram pencar) untuk melihat sebaran dan regresi antar dua variabel.", "D. Melakukan sorting (pengurutan) dari A-Z berdasarkan nama provinsi.", "E. Mencari nilai median dari luas hutan."], answer: 2 },
+            { q: "Terdapat data teks hasil observasi: 'Hutan terbakar parah', 'Penebangan liar meningkat', dan 'Hutan aman'. Untuk menganalisisnya secara komputasional, langkah pertama yang dilakukan adalah...", options: ["A. Menghapus data teks karena tidak bisa dihitung.", "B. Mengubah warna teks menjadi merah dan hijau.", "C. Menerapkan teknik kuantifikasi data atau pengkodean kategori (misal: Rusak=1, Aman=0).", "D. Mengubah teks menjadi format PDF.", "E. Menyembunyikan baris data tersebut di spreadsheet."], answer: 2 },
+            { q: "Sebuah program Python menggunakan logika: `if laju_deforestasi > batas_ambang: status = 'Kritis'`. Jika `batas_ambang` ditetapkan statis 100.000 hektar, apa kelemahan algoritma ini secara nyata?", options: ["A. Program akan crash jika laju_deforestasi bernilai desimal.", "B. Status 'Kritis' tidak memperhitungkan ukuran awal hutan suatu provinsi (relativitas persentase luasan).", "C. Python tidak mendukung perbandingan lebih besar dari (`>`).", "D. Nilai 100.000 terlalu kecil untuk disimpan dalam memori komputer.", "E. Variabel status harus berupa angka, bukan teks."], answer: 1 },
+            { q: "Saat memvisualisasikan data interaktif menggunakan Chart.js, apa fungsi utama dari properti `tooltip` yang Anda konfigurasi?", options: ["A. Untuk mengubah warna background secara acak.", "B. Memberikan informasi detail yang melayang (hover) saat pengguna menyorot titik data tertentu tanpa mengganggu tampilan grafik.", "C. Mengubah grafik batang menjadi grafik garis secara otomatis.", "D. Untuk mengunduh data langsung ke format Excel.", "E. Menyembunyikan data yang memiliki nilai rendah."], answer: 1 },
+            { q: "Tim Anda menemukan bahwa total luas hutan di Sumatera adalah 11 juta hektar pada 2010 dan 9 juta hektar pada 2020. Berapa persen rata-rata penurunan luas hutan per tahun terhadap luas awal (2010)?", options: ["A. ~0.18%", "B. ~1.81%", "C. ~2.00%", "D. ~18.1%", "E. ~20.0%"], answer: 1 }, // (2m/11m)/10 = ~1.81%
+            { q: "Dalam pembuatan infografis/dashboard data deforestasi, prinsip 'Data-Ink Ratio' yang baik berarti...", options: ["A. Menggunakan tinta atau warna sebanyak mungkin agar grafik mencolok.", "B. Menambahkan banyak gambar ilustrasi kartun pohon di latar belakang grafik.", "C. Memaksimalkan porsi elemen visual yang merepresentasikan data dan meminimalisir dekorasi yang tidak perlu.", "D. Membuat grafik 3D yang bisa diputar.", "E. Mencetak infografis dengan printer beresolusi tinggi."], answer: 2 },
+            { q: "Jika Anda menggunakan formula spreadsheet `=IF(B2>2021, 'Data Baru', 'Data Lama')` pada kolom Tahun, proses abstraksi apa yang sedang Anda lakukan?", options: ["A. Menggabungkan dua dataset menjadi satu.", "B. Mengkategorikan data berdasarkan aturan temporal untuk mempermudah analisis kelompok.", "C. Menghapus data yang lebih tua dari tahun 2021.", "D. Mencari rata-rata tahun observasi.", "E. Memvisualisasikan data ke dalam bentuk pie chart."], answer: 1 },
+            { q: "Manakah pernyataan di bawah ini yang merupakan contoh kesimpulan 'Korelasi tidak selalu berarti Kausalitas' dalam analisis deforestasi?", options: ["A. Penurunan luas hutan diiringi penurunan keanekaragaman hayati.", "B. Penjualan es krim meningkat di bulan kemarau seiring tingginya angka kebakaran hutan, maka makan es krim memicu kebakaran.", "C. Pertambahan lahan pertanian memicu berkurangnya luas hutan primer.", "D. Ilegal logging menyebabkan penyusutan kanopi hutan.", "E. Program reboisasi meningkatkan kembali persentase tutupan hijau."], answer: 1 },
+            { q: "Saat Anda mengambil data JSON dari API dan terdapat struktur objek berlapis (nested object), teknik komputasional apa yang dibutuhkan untuk menyiapkannya ke dalam format Tabel (Baris dan Kolom)?", options: ["A. Encryption (Enkripsi)", "B. Data Flattening (Meratakan struktur data)", "C. Data Visualization (Visualisasi)", "D. Hashing", "E. Object-Oriented Programming"], answer: 1 },
+            { q: "Apa kegunaan konsep Algoritma 'Sorting' (seperti DESCENDING) ketika menyajikan data provinsi dengan deforestasi tertinggi ke publik?", options: ["A. Menghapus data provinsi dengan nilai terkecil.", "B. Mengacak urutan data agar terlihat netral.", "C. Menonjolkan masalah (insight utama) dengan meletakkan provinsi paling terdampak di urutan teratas agar mudah diidentifikasi.", "D. Mengubah tipe data dari angka menjadi teks.", "E. Menggabungkan nama provinsi menjadi satu string panjang."], answer: 2 },
+            { q: "Data Outlier adalah data yang nilainya menyimpang sangat jauh dari kelompok data lainnya. Dalam konteks deforestasi, outlier yang bernilai sangat tinggi pada satu tahun tertentu biasanya mengindikasikan...", options: ["A. Kesalahan sistem komputer secara permanen.", "B. Kejadian luar biasa yang insidental (seperti kebakaran hutan masif akibat cuaca ekstrem).", "C. Keberhasilan program reboisasi pemerintah.", "D. Data tersebut dipalsukan oleh satelit.", "E. Algoritma regresi bekerja dengan sangat baik."], answer: 1 },
+            { q: "Tim Anda mendesain struktur basis data (database) untuk menyimpan rekam hutan. Tabel 'Hutan' dan Tabel 'Provinsi'. Relasi yang paling tepat antara Provinsi dan Data Hutan Tahunan adalah...", options: ["A. One-to-One", "B. One-to-Many", "C. Many-to-Many", "D. Tidak memiliki relasi", "E. Circular Relation"], answer: 1 },
+            { q: "Ketika memvisualisasikan data, menggunakan skala Y (sumbu vertikal) yang tidak dimulai dari angka 0 (Nol) untuk data bar chart dapat menyebabkan...", options: ["A. Grafik menjadi lebih mudah diproses komputer.", "B. Ilusi visual yang melebih-lebihkan perbedaan kecil antar data (manipulasi interpretasi).", "C. Software Chart.js akan mengalami crash.", "D. Warna grafik menjadi lebih kontras.", "E. Data outlier akan terhapus otomatis."], answer: 1 },
+            { q: "Jika kita ingin membuat model machine learning untuk mendeteksi area hutan yang gundul dari foto udara secara otomatis, cabang ilmu Informatika yang digunakan adalah...", options: ["A. Computer Vision", "B. Natural Language Processing", "C. Cryptography", "D. Networking", "E. Database Administration"], answer: 0 },
+            { q: "Tujuan akhir dari Proyek Analisis Data (Bab VI Informatika) tentang deforestasi bukan sekadar menghasilkan grafik, melainkan...", options: ["A. Membuktikan bahwa siswa bisa coding JavaScript.", "B. Mengubah data mentah menjadi 'Information' dan 'Knowledge' yang mendukung pengambilan keputusan/solusi pelestarian lingkungan.", "C. Mendapatkan banyak 'likes' saat infografis dibagikan di media sosial.", "D. Menghabiskan waktu jam pelajaran komputer dengan menggambar tabel.", "E. Bersaing membuat warna grafik paling cerah antar kelompok."], answer: 1 }
+        ];
+
+        // State Aplikasi (Database Simulation)
+        let submissions = [
+            { id: 1, nama: "Alya Nabila", absen: 2, kelompok: "Kelompok 1", quizScore: 85, q1: "Sangat menantang", q2: "Membuat Chart.js", q3: "Coding bareng", q4: "Error bug", q5: "Senang, saya jadi desainer", q6: "Manajemen waktu", status: "Dinilai", skor: 90, feedback: "Visualisasi sangat informatif dan rapi!" },
+            { id: 2, nama: "Bima Arya", absen: 5, kelompok: "Kelompok 2", quizScore: null, q1: "Lumayan pusing", q2: "Lihat hasil akhir", q3: "Cari data", q4: "Internet lambat", q5: "Cukup", q6: "Banyakin diskusi", status: "Belum Dinilai", skor: null, feedback: null },
+            { id: 3, nama: "Citra Kirana", absen: 8, kelompok: "Kelompok 3", quizScore: 60, q1: "", q2: "", q3: "", q4: "", q5: "", q6: "", status: "Belum Refleksi", skor: null, feedback: null }
+        ];
+
+        /* =========================================
+           2. INITIALIZATION & RENDER
+        ========================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBerandaCards();
+            renderPanduanTimeline();
+            initChart();
+            renderQuiz();
+            renderNilaiTable();
+            updateNavStyles('beranda');
+        });
+
+        function renderBerandaCards() {
+            const container = document.getElementById('beranda-cards');
+            let html = '';
+            projectStages.forEach((stage, index) => {
+                html += `
+                <div class="glass-card rounded-xl overflow-hidden text-center cursor-pointer group flex flex-col h-full border border-white/10 hover:border-forest-light/50 transition-all duration-300" onclick="navigate('panduan')">
+                    <div class="h-36 w-full overflow-hidden relative">
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition duration-300 z-10"></div>
+                        <img src="${stage.image}" alt="" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center z-20 border-4 border-gray-800 shadow-lg group-hover:bg-[#1b4332] transition-colors">
+                            <i class="fa-solid ${stage.icon} text-lg ${stage.color}"></i>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-8 flex-grow flex flex-col justify-center bg-black/20">
+                        <h3 class="font-bold font-heading mb-2 text-white group-hover:text-forest-light transition">Tahap ${index + 1}</h3>
+                        <p class="text-sm text-gray-300">${stage.title}</p>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderPanduanTimeline() {
+            const container = document.getElementById('timeline-container');
+            let html = '';
+            projectStages.forEach((stage, index) => {
+                const isEven = index % 2 === 0;
+                html += `
+                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between w-full">
+                    <div class="order-1 md:w-5/12 ${isEven ? 'md:text-right pr-0 md:pr-8' : 'hidden md:block'}">
+                        ${isEven ? buildTimelineCard(stage) : ''}
+                    </div>
+                    <div class="order-2 flex items-center justify-center w-8 h-8 bg-forest-dark border-4 border-forest rounded-full shadow-lg z-20 my-4 md:my-0"></div>
+                    <div class="order-3 md:w-5/12 w-full pl-0 md:pl-8">
+                        ${!isEven ? buildTimelineCard(stage) : ''}
+                        ${isEven ? '<div class="block md:hidden">' + buildTimelineCard(stage) + '</div>' : ''}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function buildTimelineCard(stage) {
+            return `
+            <div class="glass-card flex flex-col sm:flex-row gap-4 p-4 rounded-xl cursor-pointer hover:border-forest-light transition-all duration-300 group shadow-lg" onclick="openModalPanduan(${stage.id})">
+                <div class="sm:w-1/3 h-40 sm:h-auto rounded-lg overflow-hidden flex-shrink-0 relative">
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition z-10"></div>
+                    <img src="${stage.image}" alt="" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                </div>
+                <div class="sm:w-2/3 flex flex-col justify-center text-left">
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-forest-light transition flex items-center"><i class="fa-solid ${stage.icon} ${stage.color} mr-2"></i> ${stage.title}</h3>
+                    <p class="text-sm text-gray-400 line-clamp-2">${stage.desc}</p>
+                    <button class="mt-4 text-xs bg-forest/20 hover:bg-forest text-white px-4 py-2 rounded-lg font-bold transition w-max border border-forest/50 group-hover:border-forest">Lihat Detail <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>`;
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            let html = '';
+            quizData.forEach((item, index) => {
+                let optionsHtml = '';
+                item.options.forEach((opt, optIdx) => {
+                    optionsHtml += `
+                    <label class="quiz-option cursor-pointer flex items-start gap-3 p-3 rounded-lg bg-black/10 hover:bg-black/30 border border-transparent transition mb-2">
+                        <input type="radio" name="q_${index}" value="${optIdx}" required class="mt-1 w-4 h-4 text-forest bg-gray-700 border-gray-600 focus:ring-forest">
+                        <div class="flex-1 text-sm text-gray-200 p-1 rounded transition">${opt}</div>
+                    </label>`;
+                });
+
+                html += `
+                <div class="glass p-5 rounded-xl border-l-4 border-alert-light">
+                    <p class="font-bold text-lg mb-4 text-white"><span class="text-alert-light mr-2">${index + 1}.</span> ${item.q}</p>
+                    <div class="ml-2 md:ml-6">
+                        ${optionsHtml}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        /* =========================================
+           3. NAVIGATION & UI LOGIC
+        ========================================= */
+        function navigate(targetId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+            updateNavStyles(targetId);
+            
+            if(targetId === 'dashboard' && window.myChartInstance) {
+                window.myChartInstance.resize();
+            }
+            if(targetId === 'nilai') {
+                renderNilaiTable();
+            }
+            if(targetId === 'guru' && !document.getElementById('guruDashboardArea').classList.contains('hidden')){
+                renderGuruTable();
+            }
+        }
+
+        function updateNavStyles(activeId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.target === activeId) {
+                    btn.classList.add('bg-white/20', 'text-white');
+                    btn.classList.remove('text-gray-300');
+                } else {
+                    btn.classList.remove('bg-white/20', 'text-white');
+                    btn.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-triangle-exclamation'} mr-3 text-xl"></i> <div>${message}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease-in reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /* =========================================
+           4. MODAL LOGIC
+        ========================================= */
+        function openModalPanduan(id) {
+            const stage = projectStages.find(s => s.id === id);
+            if(!stage) return;
+            
+            document.getElementById('modalPanduanTitle').innerText = `Tahap ${stage.id}: ${stage.title}`;
+            document.getElementById('modalPanduanDesc').innerText = stage.desc;
+            
+            const ul = document.getElementById('modalPanduanOutput');
+            ul.innerHTML = stage.outputs.map(out => `<li>${out}</li>`).join('');
+
+            const modal = document.getElementById('modalPanduan');
+            const content = document.getElementById('modalPanduanContent');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function openModalNilai(subId) {
+            const sub = submissions.find(s => s.id === subId);
+            if(!sub) return;
+
+            document.getElementById('m_n_id').value = sub.id;
+            document.getElementById('m_n_nama').innerText = `${sub.nama} (${sub.kelompok})`;
+            
+            const refText = sub.status === "Belum Refleksi" ? 
+                `<p class="text-alert italic">Siswa ini belum mengisi Form Refleksi.</p>` :
+                `<p><strong>Q1 (Tantangan):</strong> ${sub.q1}</p>
+                 <p><strong>Q2 (Bagian Keren):</strong> ${sub.q2}</p>
+                 <p><strong>Q3 (Mengasyikkan):</strong> ${sub.q3}</p>
+                 <p><strong>Q4 (Kurang):</strong> ${sub.q4}</p>
+                 <p><strong>Q5 (Peran):</strong> ${sub.q5}</p>
+                 <p><strong>Q6 (Perbaikan):</strong> ${sub.q6}</p>`;
+                 
+            document.getElementById('m_n_refleksi').innerHTML = refText;
+            document.getElementById('m_n_skor').value = sub.skor || '';
+            document.getElementById('m_n_feedback').value = sub.feedback || '';
+
+            const modal = document.getElementById('modalNilai');
+            const content = document.getElementById('modalNilaiContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('.transform');
+            
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        /* =========================================
+           5. CHART.JS LOGIC
+        ========================================= */
+        let currentChartType = 'line';
+        
+        function initChart() {
+            const ctx = document.getElementById('deforestationChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(251, 133, 0, 0.5)');
+            gradient.addColorStop(1, 'rgba(251, 133, 0, 0.0)');
+
+            window.myChartInstance = new Chart(ctx, {
+                type: currentChartType,
+                data: {
+                    labels: deforestasiData.labels,
+                    datasets: [{
+                        label: 'Kehilangan Tutupan Hutan (Hektar)',
+                        data: deforestasiData.values,
+                        borderColor: '#fb8500',
+                        backgroundColor: currentChartType === 'line' ? gradient : '#fb8500',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#fb8500',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        fill: currentChartType === 'line',
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#e5e7eb', font: { family: 'Open Sans' } } },
+                        tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', titleFont: { family: 'Montserrat' }, padding: 10 }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#9ca3af', callback: function(value) { return value.toLocaleString('id-ID'); } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleChartType() {
+            currentChartType = currentChartType === 'line' ? 'bar' : 'line';
+            window.myChartInstance.destroy();
+            initChart();
+            showToast(`Tampilan diubah ke ${currentChartType === 'line' ? 'Grafik Garis' : 'Grafik Batang'}`, 'success');
+        }
+
+        /* =========================================
+           6. SUBMISSION DATA HANDLER (CORE)
+        ========================================= */
+        function findOrCreateSubmission(nama, absen, kelompok) {
+            let sub = submissions.find(s => s.nama.toLowerCase() === nama.toLowerCase() && s.kelompok === kelompok);
+            if (!sub) {
+                sub = { 
+                    id: Date.now(), nama, absen, kelompok, 
+                    quizScore: null, 
+                    q1:'', q2:'', q3:'', q4:'', q5:'', q6:'', 
+                    status: "Belum Refleksi", skor: null, feedback: null 
+                };
+                submissions.push(sub);
+            }
+            return sub;
+        }
+
+        /* =========================================
+           7. FORM LOGIC (KUIS & REFLEKSI)
+        ========================================= */
+        async function submitKuis(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitKuis');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengirim data...';
+            btn.disabled = true;
+
+            const nama = document.getElementById('k_nama').value.trim();
+            const absen = document.getElementById('k_absen').value;
+            const kelompok = document.getElementById('k_kelompok').value;
+
+            // Calculate Score
+            let correctCount = 0;
+            quizData.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q_${index}"]:checked`);
+                if(selected && parseInt(selected.value) === item.answer) {
+                    correctCount++;
+                }
+            });
+            const finalScore = Math.round((correctCount / quizData.length) * 100);
+
+            // Data yang akan dilempar ke Google Sheets
+            const payload = {
+                type: 'kuis',
+                id: Date.now(),
+                nama: nama,
+                absen: absen,
+                kelompok: kelompok,
+                quizScore: finalScore
+            };
+
+            try {
+                // 1. Simpan di Lokal (agar Web tetap interaktif)
+                let sub = findOrCreateSubmission(nama, absen, kelompok);
+                sub.quizScore = finalScore;
+
+                // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
+                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec") {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                showToast(`Kuis Selesai! Skor Anda: ${finalScore}`, "success");
+                document.getElementById('kuisForm').reset();
+                setTimeout(() => navigate('nilai'), 2000);
+
+            } catch (error) {
+                showToast("Gagal menyimpan ke Spreadsheet, tapi data tersimpan di lokal.", "error");
+                console.error(error);
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-flag-checkered mr-2"></i> Kumpulkan Kuis';
+                btn.disabled = false;
+            }
+        }
+
+        let currentStep = 1;
+        function updateFormSteps() {
+            document.querySelectorAll('.form-step').forEach(step => step.classList.add('hidden'));
+            document.getElementById(`step-${currentStep}`).classList.remove('hidden');
+            document.querySelectorAll('.step-indicator').forEach((ind, index) => {
+                if (index + 1 === currentStep) {
+                    ind.className = "step-indicator active w-10 h-10 rounded-full bg-forest text-white flex items-center justify-center font-bold border-4 border-[#1b4332] transition-colors";
+                } else if (index + 1 < currentStep) {
+                    ind.className = "step-indicator w-10 h-10 rounded-full bg-forest-dark text-forest-light flex items-center justify-center font-bold border-4 border-[#1b4332] transition-colors";
+                    ind.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else {
+                    ind.className = "step-indicator w-10 h-10 rounded-full bg-gray-700 text-gray-400 flex items-center justify-center font-bold border-4 border-[#1b4332] transition-colors";
+                    ind.innerHTML = index + 1;
+                }
+            });
+        }
+
+        function nextStep(step) {
+            const inputs = document.getElementById(`step-${currentStep}`).querySelectorAll('input, select, textarea');
+            let isValid = true;
+            inputs.forEach(input => {
+                if (input.hasAttribute('required') && !input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('border-alert', 'bg-alert/10');
+                } else {
+                    input.classList.remove('border-alert', 'bg-alert/10');
+                }
+            });
+
+            if (!isValid) { showToast("Harap isi semua bidang wajib!", "error"); return; }
+            currentStep = step;
+            updateFormSteps();
+        }
+
+        function prevStep(step) {
+            currentStep = step;
+            updateFormSteps();
+        }
+
+        async function submitRefleksi(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitRefleksi');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengirim...';
+            btn.disabled = true;
+
+            const nama = document.getElementById('r_nama').value.trim();
+            const absen = document.getElementById('r_absen').value;
+            const kelompok = document.getElementById('r_kelompok').value;
+
+            // Data Refleksi yang akan dilempar ke Spreadsheet
+            const payload = {
+                type: 'refleksi',
+                id: Date.now(),
+                nama: nama,
+                absen: absen,
+                kelompok: kelompok,
+                q1: document.getElementById('r_q1').value,
+                q2: document.getElementById('r_q2').value,
+                q3: document.getElementById('r_q3').value,
+                q4: document.getElementById('r_q4').value,
+                q5: document.getElementById('r_q5').value,
+                q6: document.getElementById('r_q6').value
+            };
+
+            try {
+                // 1. Simpan di Lokal
+                let sub = findOrCreateSubmission(nama, absen, kelompok);
+                sub.q1 = payload.q1;
+                sub.q2 = payload.q2;
+                sub.q3 = payload.q3;
+                sub.q4 = payload.q4;
+                sub.q5 = payload.q5;
+                sub.q6 = payload.q6;
+                
+                if(sub.status === "Belum Refleksi") sub.status = "Belum Dinilai";
+
+                // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
+                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec") {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                showToast("Refleksi berhasil dikirim!", "success");
+                document.getElementById('refleksiForm').reset();
+                currentStep = 1;
+                updateFormSteps();
+                setTimeout(() => navigate('beranda'), 1500);
+
+            } catch (error) {
+                showToast("Gagal menyimpan ke Spreadsheet, tapi data tersimpan di lokal.", "error");
+                console.error(error);
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Kirim Refleksi';
+                btn.disabled = false;
+            }
+        }
+
+        /* =========================================
+           8. GURU (TEACHER) LOGIC
+        ========================================= */
+        function handleGuruLogin(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('guruPassword').value;
+            if (pwd === GURU_PASSWORD) {
+                document.getElementById('guruLoginArea').classList.add('hidden');
+                document.getElementById('guruDashboardArea').classList.remove('hidden');
+                document.getElementById('guruDashboardArea').classList.add('fade-in');
+                document.getElementById('guruPassword').value = '';
+                showToast("Berhasil masuk sebagai Guru!", "success");
+                renderGuruTable();
+            } else {
+                showToast("Kata sandi salah!", "error");
+            }
+        }
+
+        function logoutGuru() {
+            document.getElementById('guruDashboardArea').classList.add('hidden');
+            document.getElementById('guruLoginArea').classList.remove('hidden');
+            showToast("Anda telah keluar.", "success");
+        }
+
+        function renderGuruTable() {
+            const tbody = document.getElementById('guruTableBody');
+            let html = '';
+            
+            // Urutkan: Yang belum dinilai atau belum refleksi taruh di atas
+            const sortedSubs = [...submissions].sort((a,b) => {
+                if(a.status === "Belum Dinilai" && b.status !== "Belum Dinilai") return -1;
+                return 1;
+            });
+
+            if(sortedSubs.length === 0) {
+                html = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada data siswa.</td></tr>`;
+            } else {
+                sortedSubs.forEach(sub => {
+                    let statusBadge = '';
+                    if (sub.status === "Dinilai") {
+                        statusBadge = `<span class="bg-forest-dark text-forest-light px-2 py-1 rounded text-xs font-bold border border-forest">Dinilai (${sub.skor})</span>`;
+                    } else if (sub.status === "Belum Dinilai") {
+                        statusBadge = `<span class="bg-alert-dark text-white px-2 py-1 rounded text-xs font-bold border border-alert">Perlu Dinilai</span>`;
+                    } else {
+                        statusBadge = `<span class="bg-gray-700 text-gray-300 px-2 py-1 rounded text-xs font-bold border border-gray-500">Belum Refleksi</span>`;
+                    }
+
+                    const quizBadge = sub.quizScore !== null 
+                        ? `<span class="font-bold ${sub.quizScore >= 70 ? 'text-green-400' : 'text-alert-light'}">${sub.quizScore}</span>` 
+                        : `<span class="text-gray-500 text-xs italic">-</span>`;
+                    
+                    html += `
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                        <td class="p-4 font-semibold">${sub.nama}</td>
+                        <td class="p-4">${sub.kelompok}</td>
+                        <td class="p-4 text-center">${quizBadge}</td>
+                        <td class="p-4 text-center">${statusBadge}</td>
+                        <td class="p-4 text-right flex justify-end gap-2">
+                            <button onclick="openModalNilai(${sub.id})" class="bg-earth hover:bg-earth-light text-white px-3 py-1 rounded text-xs transition tooltip" title="Beri Nilai">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteSubmission(${sub.id})" class="bg-red-800/80 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition tooltip" title="Hapus Siswa">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+            }
+            tbody.innerHTML = html;
+        }
+
+        function submitPenilaian(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('m_n_id').value);
+            const skor = document.getElementById('m_n_skor').value;
+            const feedback = document.getElementById('m_n_feedback').value;
+
+            const subIndex = submissions.findIndex(s => s.id === id);
+            if(subIndex > -1) {
+                submissions[subIndex].status = "Dinilai";
+                submissions[subIndex].skor = parseInt(skor);
+                submissions[subIndex].feedback = feedback;
+            }
+
+            showToast("Penilaian berhasil disimpan!", "success");
+            closeModal('modalNilai');
+            renderGuruTable();
+        }
+
+        function deleteSubmission(id) {
+            if(confirm("Yakin ingin menghapus data siswa ini?")) {
+                submissions = submissions.filter(s => s.id !== id);
+                renderGuruTable();
+                showToast("Data siswa berhasil dihapus.", "success");
+            }
+        }
+
+        function deleteAllSubmissions() {
+            if(confirm("PERINGATAN! Anda yakin ingin menghapus SEMUA data siswa? Tindakan ini tidak dapat dibatalkan.")) {
+                submissions = [];
+                renderGuruTable();
+                showToast("Seluruh data telah dikosongkan.", "success");
+            }
+        }
+
+        /* =========================================
+           9. PAPAN NILAI LOGIC
+        ========================================= */
+        function renderNilaiTable() {
+            const tbody = document.getElementById('nilaiTableBody');
+            let html = '';
+            
+            // Tampilkan semua yg sudah memiliki nilai Kuis ATAU nilai Proyek (Status Dinilai)
+            const visibleSubs = submissions.filter(s => s.status === "Dinilai" || s.quizScore !== null)
+                .sort((a,b) => {
+                    const totalA = (a.quizScore || 0) + (a.skor || 0);
+                    const totalB = (b.quizScore || 0) + (b.skor || 0);
+                    return totalB - totalA;
+                });
+
+            if(visibleSubs.length === 0) {
+                html = `<tr><td colspan="5" class="p-6 text-center text-gray-400 italic">Belum ada data nilai yang masuk.</td></tr>`;
+            } else {
+                visibleSubs.forEach((sub, index) => {
+                    const quizText = sub.quizScore !== null ? `<span class="font-bold text-lg text-green-400">${sub.quizScore}</span>` : '<span class="text-gray-500 italic text-sm">Belum</span>';
+                    const skorText = sub.skor !== null ? `<span class="font-bold text-lg text-blue-400">${sub.skor}</span>` : '<span class="text-gray-500 italic text-sm">Menunggu Guru</span>';
+                    const fbText = sub.feedback ? `"${sub.feedback}"` : '<span class="text-gray-500 italic text-sm">-</span>';
+
+                    let rankIcon = '';
+                    if(index === 0) rankIcon = '<i class="fa-solid fa-medal text-yellow-400 mr-2"></i>';
+                    else if(index === 1) rankIcon = '<i class="fa-solid fa-medal text-gray-300 mr-2"></i>';
+                    else if(index === 2) rankIcon = '<i class="fa-solid fa-medal text-amber-700 mr-2"></i>';
+
+                    html += `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="p-4 font-semibold">${rankIcon}${sub.nama}</td>
+                        <td class="p-4">${sub.kelompok}</td>
+                        <td class="p-4 text-center">${quizText}</td>
+                        <td class="p-4 text-center">${skorText}</td>
+                        <td class="p-4 text-gray-300 italic text-sm">${fbText}</td>
+                    </tr>`;
+                });
+            }
+            tbody.innerHTML = html;
+        }
+
+    </script>
+</body>
+</html>
