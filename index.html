@@ -549,7 +549,7 @@
         /* =========================================
            1. DATA & KONSTANTA
         ========================================= */
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec"; // Contoh: "https://script.google.com/macros/s/AKfyc.../exec"
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec";
         const GURU_PASSWORD = "Ihr@161073";
 
         // Struktur Kurikulum Bab VI
@@ -916,7 +916,7 @@
                 sub.quizScore = finalScore;
 
                 // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
-                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec") {
+                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "GANTI_DENGAN_URL_GAS_ANDA") {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         body: JSON.stringify(payload)
@@ -1013,7 +1013,7 @@
                 if(sub.status === "Belum Refleksi") sub.status = "Belum Dinilai";
 
                 // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
-                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec") {
+                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "GANTI_DENGAN_URL_GAS_ANDA") {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         body: JSON.stringify(payload)
