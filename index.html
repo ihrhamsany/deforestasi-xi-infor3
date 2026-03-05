@@ -169,8 +169,6 @@
                         <button onclick="navigate('dashboard')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="dashboard"><i class="fa-solid fa-chart-line mr-1"></i> Dashboard</button>
                         <button onclick="navigate('kuis')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="kuis"><i class="fa-solid fa-list-check mr-1"></i> Kuis</button>
                         <button onclick="navigate('refleksi')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-forest hover:text-white transition" data-target="refleksi"><i class="fa-solid fa-pen-to-square mr-1"></i> Refleksi</button>
-                        <button onclick="navigate('guru')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-earth hover:text-white transition" data-target="guru"><i class="fa-solid fa-chalkboard-user mr-1"></i> Guru</button>
-                        <button onclick="navigate('nilai')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-alert hover:text-white transition" data-target="nilai"><i class="fa-solid fa-trophy mr-1"></i> Nilai</button>
                     </div>
                 </div>
                 <!-- Mobile menu button -->
@@ -189,8 +187,6 @@
                 <button onclick="navigate('dashboard'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-chart-line w-6"></i> Dashboard Data</button>
                 <button onclick="navigate('kuis'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-list-check w-6"></i> Kuis Evaluasi</button>
                 <button onclick="navigate('refleksi'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-forest"><i class="fa-solid fa-pen-to-square w-6"></i> Ruang Refleksi</button>
-                <button onclick="navigate('guru'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-earth"><i class="fa-solid fa-chalkboard-user w-6"></i> Akses Guru</button>
-                <button onclick="navigate('nilai'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-alert"><i class="fa-solid fa-trophy w-6"></i> Papan Nilai</button>
             </div>
         </div>
     </nav>
@@ -308,7 +304,7 @@
                     </div>
 
                     <div id="quizContainer" class="space-y-8">
-                        <!-- Soal di-inject via JavaScript -->
+                        <!-- Soal di-inject via JavaScript dengan posisi diacak -->
                     </div>
 
                     <div class="mt-10 border-t border-white/10 pt-6 text-center">
@@ -417,81 +413,6 @@
             </div>
         </section>
 
-        <!-- 6. HASIL REFLEKSI & KUIS (GURU) -->
-        <section id="guru" class="page-section">
-            <!-- Login Area -->
-            <div id="guruLoginArea" class="max-w-md mx-auto glass p-8 rounded-2xl text-center slide-up">
-                <div class="w-16 h-16 bg-earth mx-auto rounded-full flex items-center justify-center mb-4">
-                    <i class="fa-solid fa-lock text-2xl"></i>
-                </div>
-                <h2 class="text-2xl font-heading font-bold mb-2">Akses Guru</h2>
-                <p class="text-gray-400 text-sm mb-6">Masukkan kata sandi untuk melihat data siswa.</p>
-                <form onsubmit="handleGuruLogin(event)">
-                    <input type="password" id="guruPassword" required class="w-full glass-input rounded-lg px-4 py-3 mb-4 text-center tracking-widest" placeholder="••••••••">
-                    <button type="submit" class="w-full bg-earth hover:bg-earth-dark text-white px-4 py-3 rounded-lg font-bold transition">Masuk</button>
-                </form>
-            </div>
-
-            <!-- Dashboard Area -->
-            <div id="guruDashboardArea" class="hidden glass p-6 md:p-8 rounded-2xl max-w-6xl mx-auto">
-                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 border-b border-white/10 pb-4">
-                    <h2 class="text-2xl font-heading font-bold text-earth-light"><i class="fa-solid fa-users-gear mr-2"></i> Data Pembelajaran Siswa</h2>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="renderGuruTable()" class="text-sm bg-blue-600/50 hover:bg-blue-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh</button>
-                        <button onclick="deleteAllSubmissions()" class="text-sm bg-red-600/50 hover:bg-red-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-trash mr-1"></i> Hapus Semua</button>
-                        <button onclick="logoutGuru()" class="text-sm bg-gray-600/50 hover:bg-gray-600 text-white px-4 py-2 rounded transition"><i class="fa-solid fa-sign-out-alt mr-1"></i> Keluar</button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[700px]">
-                        <thead>
-                            <tr class="bg-black/30 text-sm uppercase tracking-wider text-gray-300">
-                                <th class="p-4 rounded-tl-lg">Nama Siswa</th>
-                                <th class="p-4">Kelp.</th>
-                                <th class="p-4 text-center">Nilai Kuis</th>
-                                <th class="p-4 text-center">Status Refleksi / Proyek</th>
-                                <th class="p-4 rounded-tr-lg text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="guruTableBody" class="text-sm">
-                            <!-- Injected via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 7. PAPAN NILAI -->
-        <section id="nilai" class="page-section">
-            <div class="glass p-6 md:p-8 rounded-2xl max-w-5xl mx-auto">
-                <div class="text-center mb-8">
-                    <div class="inline-block p-4 rounded-full bg-alert/20 mb-4">
-                        <i class="fa-solid fa-trophy text-4xl text-alert"></i>
-                    </div>
-                    <h2 class="text-3xl font-heading font-bold text-alert-light">Papan Nilai Keseluruhan</h2>
-                    <p class="text-gray-400 text-sm mt-2">Daftar skor Kuis (otomatis) dan skor Proyek/Refleksi (manual dari guru).</p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-black/30 border-b border-white/10 text-sm uppercase text-gray-300">
-                                <th class="p-4">Nama Siswa</th>
-                                <th class="p-4">Kelompok</th>
-                                <th class="p-4 text-center">Skor Kuis (HOTS)</th>
-                                <th class="p-4 text-center">Skor Proyek</th>
-                                <th class="p-4">Feedback Proyek</th>
-                            </tr>
-                        </thead>
-                        <tbody id="nilaiTableBody" class="text-sm divide-y divide-white/5">
-                            <!-- Injected via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
     </main>
 
     <!-- Footer -->
@@ -523,42 +444,6 @@
         </div>
     </div>
 
-    <!-- Modal Penilaian Guru -->
-    <div id="modalNilai" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
-        <div class="glass w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modalNilaiContent">
-            <div class="bg-earth p-4 flex justify-between items-center">
-                <h3 class="text-xl font-bold text-white font-heading">Berikan Penilaian Proyek</h3>
-                <button onclick="closeModal('modalNilai')" class="text-white hover:text-alert transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
-            </div>
-            <div class="p-6">
-                <div class="mb-4">
-                    <p class="text-sm text-gray-400">Menilai siswa:</p>
-                    <p class="text-lg font-bold" id="m_n_nama">Nama Siswa</p>
-                </div>
-                
-                <div class="bg-black/20 p-3 rounded-lg mb-4 max-h-40 overflow-y-auto text-xs text-gray-300 border border-white/10 space-y-2" id="m_n_refleksi">
-                    <!-- Injected -->
-                </div>
-
-                <form id="formPenilaian" onsubmit="submitPenilaian(event)">
-                    <input type="hidden" id="m_n_id">
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1 text-alert-light">Skor Proyek (0-100)</label>
-                        <input type="number" id="m_n_skor" required min="0" max="100" class="w-full glass-input rounded-lg px-4 py-2 text-2xl font-bold text-center text-alert-light">
-                    </div>
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium mb-1 text-alert-light">Asesmen Kualitatif (Feedback)</label>
-                        <textarea id="m_n_feedback" required rows="3" class="w-full glass-input rounded-lg px-4 py-2" placeholder="Tuliskan catatan apresiasi atau perbaikan..."></textarea>
-                    </div>
-                    <div class="flex justify-end gap-3">
-                        <button type="button" onclick="closeModal('modalNilai')" class="glass hover:bg-white/10 px-4 py-2 rounded-lg transition text-sm">Batal</button>
-                        <button type="submit" class="bg-earth hover:bg-earth-light text-white px-6 py-2 rounded-lg font-bold transition shadow-lg">Simpan Nilai</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Peringatan Kecurangan (Anti-Cheat) -->
     <div id="modalCheat" class="fixed inset-0 z-[200] hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4 opacity-0 transition-opacity duration-300">
         <div class="glass w-full max-w-md rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 border-2 border-red-500" id="modalCheatContent">
@@ -583,7 +468,6 @@
            1. DATA & KONSTANTA
         ========================================= */
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzoOZ5xA2b3pvoto9jH_L5Z1HYlGJjOSfocEgzHYQXNH2-kpPXJrWmNoY9uBK-UVSqx/exec";
-        const GURU_PASSWORD = "Ihr@161073";
 
         // Struktur Kurikulum Bab VI
         const projectStages = [
@@ -599,7 +483,7 @@
             values: [1090000, 629000, 480000, 439000, 462000, 115000, 113000, 107000, 114000] 
         };
 
-        // Data 20 Soal Kuis HOTS (Opsi A-E)
+        // Data 20 Soal Kuis HOTS (Data Dasar)
         const quizData = [
             { q: "Data satelit menunjukkan laju deforestasi menurun tajam pasca 2020. Jika analis ingin memprediksi laju tahun 2030 menggunakan regresi linear sederhana pada SELURUH data (2015-2025), kelemahan utama dari pemodelan komputasional ini adalah...", options: ["A. Regresi linear tidak pernah bisa digunakan untuk prediksi kehutanan.", "B. Model akan sangat dipengaruhi oleh data masa lalu yang tinggi, mengabaikan perubahan tren/kebijakan terbaru secara drastis.", "C. Data satelit selalu memiliki nilai nol yang akan merusak algoritma matematika.", "D. Algoritma regresi akan menghasilkan angka negatif jika ada penurunan drastis.", "E. Regresi linear membutuhkan data minimal 50 tahun untuk dapat berjalan."], answer: 1 },
             { q: "Anda menemukan baris data luas hutan dengan nilai 'NULL' pada tahun 2017 karena satelit terhalang awan. Langkah pembersihan data (data cleaning) komputasional terbaik agar analisis tren 10 tahun tidak rusak adalah...", options: ["A. Menghapus seluruh baris data tahun 2017.", "B. Mengubah nilai NULL menjadi angka 0 (Nol).", "C. Melakukan interpolasi nilai rata-rata dari tahun 2016 dan 2018 untuk mengisi nilai yang kosong.", "D. Membiarkan nilai NULL apa adanya agar software error dan memberi peringatan.", "E. Memasukkan angka acak yang besar agar grafiknya terlihat seimbang."], answer: 2 },
@@ -610,7 +494,7 @@
             { q: "Terdapat data teks hasil observasi: 'Hutan terbakar parah', 'Penebangan liar meningkat', dan 'Hutan aman'. Untuk menganalisisnya secara komputasional, langkah pertama yang dilakukan adalah...", options: ["A. Menghapus data teks karena tidak bisa dihitung.", "B. Mengubah warna teks menjadi merah dan hijau.", "C. Menerapkan teknik kuantifikasi data atau pengkodean kategori (misal: Rusak=1, Aman=0).", "D. Mengubah teks menjadi format PDF.", "E. Menyembunyikan baris data tersebut di spreadsheet."], answer: 2 },
             { q: "Sebuah program Python menggunakan logika: `if laju_deforestasi > batas_ambang: status = 'Kritis'`. Jika `batas_ambang` ditetapkan statis 100.000 hektar, apa kelemahan algoritma ini secara nyata?", options: ["A. Program akan crash jika laju_deforestasi bernilai desimal.", "B. Status 'Kritis' tidak memperhitungkan ukuran awal hutan suatu provinsi (relativitas persentase luasan).", "C. Python tidak mendukung perbandingan lebih besar dari (`>`).", "D. Nilai 100.000 terlalu kecil untuk disimpan dalam memori komputer.", "E. Variabel status harus berupa angka, bukan teks."], answer: 1 },
             { q: "Saat memvisualisasikan data interaktif menggunakan Chart.js, apa fungsi utama dari properti `tooltip` yang Anda konfigurasi?", options: ["A. Untuk mengubah warna background secara acak.", "B. Memberikan informasi detail yang melayang (hover) saat pengguna menyorot titik data tertentu tanpa mengganggu tampilan grafik.", "C. Mengubah grafik batang menjadi grafik garis secara otomatis.", "D. Untuk mengunduh data langsung ke format Excel.", "E. Menyembunyikan data yang memiliki nilai rendah."], answer: 1 },
-            { q: "Tim Anda menemukan bahwa total luas hutan di Sumatera adalah 11 juta hektar pada 2010 dan 9 juta hektar pada 2020. Berapa persen rata-rata penurunan luas hutan per tahun terhadap luas awal (2010)?", options: ["A. ~0.18%", "B. ~1.81%", "C. ~2.00%", "D. ~18.1%", "E. ~20.0%"], answer: 1 }, // (2m/11m)/10 = ~1.81%
+            { q: "Tim Anda menemukan bahwa total luas hutan di Sumatera adalah 11 juta hektar pada 2010 dan 9 juta hektar pada 2020. Berapa persen rata-rata penurunan luas hutan per tahun terhadap luas awal (2010)?", options: ["A. ~0.18%", "B. ~1.81%", "C. ~2.00%", "D. ~18.1%", "E. ~20.0%"], answer: 1 },
             { q: "Dalam pembuatan infografis/dashboard data deforestasi, prinsip 'Data-Ink Ratio' yang baik berarti...", options: ["A. Menggunakan tinta atau warna sebanyak mungkin agar grafik mencolok.", "B. Menambahkan banyak gambar ilustrasi kartun pohon di latar belakang grafik.", "C. Memaksimalkan porsi elemen visual yang merepresentasikan data dan meminimalisir dekorasi yang tidak perlu.", "D. Membuat grafik 3D yang bisa diputar.", "E. Mencetak infografis dengan printer beresolusi tinggi."], answer: 2 },
             { q: "Jika Anda menggunakan formula spreadsheet `=IF(B2>2021, 'Data Baru', 'Data Lama')` pada kolom Tahun, proses abstraksi apa yang sedang Anda lakukan?", options: ["A. Menggabungkan dua dataset menjadi satu.", "B. Mengkategorikan data berdasarkan aturan temporal untuk mempermudah analisis kelompok.", "C. Menghapus data yang lebih tua dari tahun 2021.", "D. Mencari rata-rata tahun observasi.", "E. Memvisualisasikan data ke dalam bentuk pie chart."], answer: 1 },
             { q: "Manakah pernyataan di bawah ini yang merupakan contoh kesimpulan 'Korelasi tidak selalu berarti Kausalitas' dalam analisis deforestasi?", options: ["A. Penurunan luas hutan diiringi penurunan keanekaragaman hayati.", "B. Penjualan es krim meningkat di bulan kemarau seiring tingginya angka kebakaran hutan, maka makan es krim memicu kebakaran.", "C. Pertambahan lahan pertanian memicu berkurangnya luas hutan primer.", "D. Ilegal logging menyebabkan penyusutan kanopi hutan.", "E. Program reboisasi meningkatkan kembali persentase tutupan hijau."], answer: 1 },
@@ -623,13 +507,6 @@
             { q: "Tujuan akhir dari Proyek Analisis Data (Bab VI Informatika) tentang deforestasi bukan sekadar menghasilkan grafik, melainkan...", options: ["A. Membuktikan bahwa siswa bisa coding JavaScript.", "B. Mengubah data mentah menjadi 'Information' dan 'Knowledge' yang mendukung pengambilan keputusan/solusi pelestarian lingkungan.", "C. Mendapatkan banyak 'likes' saat infografis dibagikan di media sosial.", "D. Menghabiskan waktu jam pelajaran komputer dengan menggambar tabel.", "E. Bersaing membuat warna grafik paling cerah antar kelompok."], answer: 1 }
         ];
 
-        // State Aplikasi (Database Simulation)
-        let submissions = [
-            { id: 1, nama: "Alya Nabila", absen: 2, kelompok: "Kelompok 1", quizScore: 85, q1: "Sangat menantang", q2: "Membuat Chart.js", q3: "Coding bareng", q4: "Error bug", q5: "Senang, saya jadi desainer", q6: "Manajemen waktu", status: "Dinilai", skor: 90, feedback: "Visualisasi sangat informatif dan rapi!" },
-            { id: 2, nama: "Bima Arya", absen: 5, kelompok: "Kelompok 2", quizScore: null, q1: "Lumayan pusing", q2: "Lihat hasil akhir", q3: "Cari data", q4: "Internet lambat", q5: "Cukup", q6: "Banyakin diskusi", status: "Belum Dinilai", skor: null, feedback: null },
-            { id: 3, nama: "Citra Kirana", absen: 8, kelompok: "Kelompok 3", quizScore: 60, q1: "", q2: "", q3: "", q4: "", q5: "", q6: "", status: "Belum Refleksi", skor: null, feedback: null }
-        ];
-
         /* =========================================
            SISTEM ANTI-CHEAT (PENCEGAH PINDAH TAB)
         ========================================= */
@@ -639,10 +516,7 @@
         let isQuizActive = false; // Penanda apakah siswa sedang aktif di halaman soal
 
         function handleCheatDetected() {
-            // Hanya aktif jika siswa SEDANG mengerjakan soal kuis (sudah melewati halaman login)
             if (!isQuizActive) return;
-            
-            // Verifikasi tab mana yang sedang dilihat
             if (!document.getElementById('kuis').classList.contains('active')) return;
             if (isCheatingHandled) return;
 
@@ -654,7 +528,6 @@
             const btnAck = document.getElementById('btnAcknowledgeCheat');
 
             if (cheatCount >= MAX_CHEATS) {
-                // Pelanggaran Maksimal
                 document.getElementById('cheatMessage').innerText = "Batas pelanggaran maksimal tercapai! Kuis Anda akan dikumpulkan otomatis secara paksa saat ini juga.";
                 document.getElementById('cheatCountMsg').innerText = `Pelanggaran ke-${cheatCount} dari ${MAX_CHEATS}`;
                 btnAck.classList.add('hidden'); 
@@ -662,15 +535,13 @@
                 modal.classList.remove('hidden');
                 setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
                 
-                // Submit paksa setelah delay 3 detik
                 setTimeout(() => {
                     closeModal('modalCheat');
                     const fakeEvent = { preventDefault: () => {} };
-                    submitKuis(fakeEvent, true); // true menanadakan forced submit
+                    submitKuis(fakeEvent, true); 
                 }, 3000);
 
             } else {
-                // Peringatan biasa
                 document.getElementById('cheatMessage').innerText = "Sistem mendeteksi Anda keluar dari halaman kuis (berpindah tab/aplikasi/window). Harap tetap fokus di halaman ini!";
                 document.getElementById('cheatCountMsg').innerText = `Pelanggaran ke-${cheatCount} dari ${MAX_CHEATS}`;
                 btnAck.classList.remove('hidden');
@@ -678,17 +549,13 @@
                 modal.classList.remove('hidden');
                 setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
                 
-                // Mencegah trigger berulang (debounce)
                 setTimeout(() => { isCheatingHandled = false; }, 2000);
             }
         }
 
-        // Event listener saat user pindah tab di browser
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) handleCheatDetected();
         });
-
-        // Event listener saat user membuka aplikasi/jendela desktop lain
         window.addEventListener("blur", () => {
             handleCheatDetected();
         });
@@ -700,10 +567,17 @@
             renderBerandaCards();
             renderPanduanTimeline();
             initChart();
-            renderQuiz();
-            renderNilaiTable();
             updateNavStyles('beranda');
         });
+
+        // Utility: Mengacak array secara acak (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
 
         function renderBerandaCards() {
             const container = document.getElementById('beranda-cards');
@@ -762,30 +636,6 @@
             </div>`;
         }
 
-        function renderQuiz() {
-            const container = document.getElementById('quizContainer');
-            let html = '';
-            quizData.forEach((item, index) => {
-                let optionsHtml = '';
-                item.options.forEach((opt, optIdx) => {
-                    optionsHtml += `
-                    <label class="quiz-option cursor-pointer flex items-start gap-3 p-3 rounded-lg bg-black/10 hover:bg-black/30 border border-transparent transition mb-2">
-                        <input type="radio" name="q_${index}" value="${optIdx}" required class="mt-1 w-4 h-4 text-forest bg-gray-700 border-gray-600 focus:ring-forest">
-                        <div class="flex-1 text-sm text-gray-200 p-1 rounded transition">${opt}</div>
-                    </label>`;
-                });
-
-                html += `
-                <div class="glass p-5 rounded-xl border-l-4 border-alert-light">
-                    <p class="font-bold text-lg mb-4 text-white"><span class="text-alert-light mr-2">${index + 1}.</span> ${item.q}</p>
-                    <div class="ml-2 md:ml-6">
-                        ${optionsHtml}
-                    </div>
-                </div>`;
-            });
-            container.innerHTML = html;
-        }
-
         /* =========================================
            3. NAVIGATION & UI LOGIC
         ========================================= */
@@ -796,12 +646,6 @@
             
             if(targetId === 'dashboard' && window.myChartInstance) {
                 window.myChartInstance.resize();
-            }
-            if(targetId === 'nilai') {
-                renderNilaiTable();
-            }
-            if(targetId === 'guru' && !document.getElementById('guruDashboardArea').classList.contains('hidden')){
-                renderGuruTable();
             }
         }
 
@@ -850,35 +694,6 @@
             const modal = document.getElementById('modalPanduan');
             const content = document.getElementById('modalPanduanContent');
             
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                content.classList.remove('scale-95');
-            }, 10);
-        }
-
-        function openModalNilai(subId) {
-            const sub = submissions.find(s => s.id === subId);
-            if(!sub) return;
-
-            document.getElementById('m_n_id').value = sub.id;
-            document.getElementById('m_n_nama').innerText = `${sub.nama} (${sub.kelompok})`;
-            
-            const refText = sub.status === "Belum Refleksi" ? 
-                `<p class="text-alert italic">Siswa ini belum mengisi Form Refleksi.</p>` :
-                `<p><strong>Q1 (Tantangan):</strong> ${sub.q1}</p>
-                 <p><strong>Q2 (Bagian Keren):</strong> ${sub.q2}</p>
-                 <p><strong>Q3 (Mengasyikkan):</strong> ${sub.q3}</p>
-                 <p><strong>Q4 (Kurang):</strong> ${sub.q4}</p>
-                 <p><strong>Q5 (Peran):</strong> ${sub.q5}</p>
-                 <p><strong>Q6 (Perbaikan):</strong> ${sub.q6}</p>`;
-                 
-            document.getElementById('m_n_refleksi').innerHTML = refText;
-            document.getElementById('m_n_skor').value = sub.skor || '';
-            document.getElementById('m_n_feedback').value = sub.feedback || '';
-
-            const modal = document.getElementById('modalNilai');
-            const content = document.getElementById('modalNilaiContent');
             modal.classList.remove('hidden');
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
@@ -957,25 +772,66 @@
         }
 
         /* =========================================
-           6. SUBMISSION DATA HANDLER (CORE)
-        ========================================= */
-        function findOrCreateSubmission(nama, absen, kelompok) {
-            let sub = submissions.find(s => s.nama.toLowerCase() === nama.toLowerCase() && s.kelompok === kelompok);
-            if (!sub) {
-                sub = { 
-                    id: Date.now(), nama, absen, kelompok, 
-                    quizScore: null, 
-                    q1:'', q2:'', q3:'', q4:'', q5:'', q6:'', 
-                    status: "Belum Refleksi", skor: null, feedback: null 
-                };
-                submissions.push(sub);
-            }
-            return sub;
-        }
-
-        /* =========================================
            7. FORM LOGIC (KUIS & REFLEKSI)
         ========================================= */
+        
+        let activeQuizState = []; // Menyimpan state soal acak untuk sesi saat ini
+
+        // Menyiapkan & Mengacak (Shuffle) Soal dan Opsi Jawaban
+        function prepareAndRenderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            activeQuizState = []; // Reset state
+            
+            // 1. Kloning Data dan Acak Urutan Soal
+            let shuffledQuestions = JSON.parse(JSON.stringify(quizData));
+            shuffleArray(shuffledQuestions);
+
+            let html = '';
+            const labels = ['A', 'B', 'C', 'D', 'E'];
+
+            // 2. Loop setiap soal
+            shuffledQuestions.forEach((item, index) => {
+                
+                // Hapus tulisan "A. ", "B. " dari teks opsi menggunakan regex agar opsi murni
+                let cleanOpts = item.options.map(opt => opt.replace(/^[A-E]\.\s*/, ''));
+                
+                // Tandai teks yang merupakan jawaban BENAR sebelum diacak
+                let correctAnswerText = cleanOpts[item.answer]; 
+                
+                // 3. Kloning dan Acak Urutan Opsi Jawaban
+                let shuffledOpts = [...cleanOpts];
+                shuffleArray(shuffledOpts);
+                
+                // Cari index baru dari jawaban yang benar
+                let newAnswerIndex = shuffledOpts.indexOf(correctAnswerText);
+                
+                // Simpan kunci jawaban untuk scoring nantinya
+                activeQuizState.push({
+                    answer: newAnswerIndex
+                });
+
+                // 4. Render HTML untuk Opsi
+                let optionsHtml = '';
+                shuffledOpts.forEach((opt, optIdx) => {
+                    optionsHtml += `
+                    <label class="quiz-option cursor-pointer flex items-start gap-3 p-3 rounded-lg bg-black/10 hover:bg-black/30 border border-transparent transition mb-2">
+                        <input type="radio" name="q_${index}" value="${optIdx}" required class="mt-1 w-4 h-4 text-forest bg-gray-700 border-gray-600 focus:ring-forest">
+                        <div class="flex-1 text-sm text-gray-200 p-1 rounded transition"><strong class="text-gray-400 mr-2">${labels[optIdx]}.</strong> ${opt}</div>
+                    </label>`;
+                });
+
+                html += `
+                <div class="glass p-5 rounded-xl border-l-4 border-alert-light">
+                    <p class="font-bold text-lg mb-4 text-white"><span class="text-alert-light mr-2">${index + 1}.</span> ${item.q}</p>
+                    <div class="ml-2 md:ml-6">
+                        ${optionsHtml}
+                    </div>
+                </div>`;
+            });
+            
+            container.innerHTML = html;
+        }
 
         function startQuizStep() {
             const nama = document.getElementById('k_nama').value.trim();
@@ -990,6 +846,9 @@
             // Tampilkan nama di heading
             document.getElementById('k_display_nama').innerText = `Peserta: ${nama} (${kelompok})`;
 
+            // Generate ulang soal yang diacak secara unik untuk peserta ini
+            prepareAndRenderQuiz();
+
             // Sembunyikan login, tampilkan soal kuis
             document.getElementById('kuis-step-1').classList.add('hidden');
             document.getElementById('kuis-step-2').classList.remove('hidden');
@@ -997,7 +856,7 @@
             
             // Aktifkan tracking Anti-Cheat
             isQuizActive = true; 
-            showToast("Selamat mengerjakan! Kerjakan dengan fokus.", "success");
+            showToast("Soal telah diacak. Kerjakan dengan fokus!", "success");
             
             // Scroll sedikit ke atas agar nyaman
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1021,15 +880,15 @@
                 if(!kelompok) kelompok = "Kelompok 1";
             }
 
-            // Calculate Score
+            // Calculate Score based on the ACTIVE (Shuffled) quiz state
             let correctCount = 0;
-            quizData.forEach((item, index) => {
+            activeQuizState.forEach((item, index) => {
                 const selected = document.querySelector(`input[name="q_${index}"]:checked`);
                 if(selected && parseInt(selected.value) === item.answer) {
                     correctCount++;
                 }
             });
-            const finalScore = Math.round((correctCount / quizData.length) * 100);
+            const finalScore = Math.round((correctCount / activeQuizState.length) * 100);
 
             // Data yang akan dilempar ke Google Sheets
             const payload = {
@@ -1042,12 +901,8 @@
             };
 
             try {
-                // 1. Simpan di Lokal (agar Web tetap interaktif)
-                let sub = findOrCreateSubmission(nama, absen, kelompok);
-                sub.quizScore = finalScore;
-
-                // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
-                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "GANTI_DENGAN_URL_GAS_ANDA") {
+                // Kirim ke Google Apps Script Spreadsheet via Fetch API
+                if(GOOGLE_SCRIPT_URL) {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         body: JSON.stringify(payload)
@@ -1060,14 +915,14 @@
                 showToast(`Kuis Selesai! Skor Anda: ${finalScore}`, "success");
                 document.getElementById('kuisForm').reset();
                 
-                // Reset ke view awal untuk siswa berikutnya
+                // Reset ke view awal
                 document.getElementById('kuis-step-2').classList.add('hidden');
                 document.getElementById('kuis-step-1').classList.remove('hidden');
 
-                setTimeout(() => navigate('nilai'), 2000);
+                setTimeout(() => navigate('beranda'), 2000);
 
             } catch (error) {
-                showToast("Gagal menyimpan ke Spreadsheet, tapi data tersimpan di lokal.", "error");
+                showToast("Gagal menyimpan ke Spreadsheet.", "error");
                 console.error(error);
             } finally {
                 btn.innerHTML = '<i class="fa-solid fa-flag-checkered mr-2"></i> Kumpulkan Kuis';
@@ -1140,19 +995,8 @@
             };
 
             try {
-                // 1. Simpan di Lokal
-                let sub = findOrCreateSubmission(nama, absen, kelompok);
-                sub.q1 = payload.q1;
-                sub.q2 = payload.q2;
-                sub.q3 = payload.q3;
-                sub.q4 = payload.q4;
-                sub.q5 = payload.q5;
-                sub.q6 = payload.q6;
-                
-                if(sub.status === "Belum Refleksi") sub.status = "Belum Dinilai";
-
-                // 2. Kirim ke Google Apps Script Spreadsheet via Fetch API
-                if(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "GANTI_DENGAN_URL_GAS_ANDA") {
+                // Kirim ke Google Apps Script Spreadsheet via Fetch API
+                if(GOOGLE_SCRIPT_URL) {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         body: JSON.stringify(payload)
@@ -1166,158 +1010,12 @@
                 setTimeout(() => navigate('beranda'), 1500);
 
             } catch (error) {
-                showToast("Gagal menyimpan ke Spreadsheet, tapi data tersimpan di lokal.", "error");
+                showToast("Gagal menyimpan ke Spreadsheet.", "error");
                 console.error(error);
             } finally {
                 btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Kirim Refleksi';
                 btn.disabled = false;
             }
-        }
-
-        /* =========================================
-           8. GURU (TEACHER) LOGIC
-        ========================================= */
-        function handleGuruLogin(e) {
-            e.preventDefault();
-            const pwd = document.getElementById('guruPassword').value;
-            if (pwd === GURU_PASSWORD) {
-                document.getElementById('guruLoginArea').classList.add('hidden');
-                document.getElementById('guruDashboardArea').classList.remove('hidden');
-                document.getElementById('guruDashboardArea').classList.add('fade-in');
-                document.getElementById('guruPassword').value = '';
-                showToast("Berhasil masuk sebagai Guru!", "success");
-                renderGuruTable();
-            } else {
-                showToast("Kata sandi salah!", "error");
-            }
-        }
-
-        function logoutGuru() {
-            document.getElementById('guruDashboardArea').classList.add('hidden');
-            document.getElementById('guruLoginArea').classList.remove('hidden');
-            showToast("Anda telah keluar.", "success");
-        }
-
-        function renderGuruTable() {
-            const tbody = document.getElementById('guruTableBody');
-            let html = '';
-            
-            // Urutkan: Yang belum dinilai atau belum refleksi taruh di atas
-            const sortedSubs = [...submissions].sort((a,b) => {
-                if(a.status === "Belum Dinilai" && b.status !== "Belum Dinilai") return -1;
-                return 1;
-            });
-
-            if(sortedSubs.length === 0) {
-                html = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada data siswa.</td></tr>`;
-            } else {
-                sortedSubs.forEach(sub => {
-                    let statusBadge = '';
-                    if (sub.status === "Dinilai") {
-                        statusBadge = `<span class="bg-forest-dark text-forest-light px-2 py-1 rounded text-xs font-bold border border-forest">Dinilai (${sub.skor})</span>`;
-                    } else if (sub.status === "Belum Dinilai") {
-                        statusBadge = `<span class="bg-alert-dark text-white px-2 py-1 rounded text-xs font-bold border border-alert">Perlu Dinilai</span>`;
-                    } else {
-                        statusBadge = `<span class="bg-gray-700 text-gray-300 px-2 py-1 rounded text-xs font-bold border border-gray-500">Belum Refleksi</span>`;
-                    }
-
-                    const quizBadge = sub.quizScore !== null 
-                        ? `<span class="font-bold ${sub.quizScore >= 70 ? 'text-green-400' : 'text-alert-light'}">${sub.quizScore}</span>` 
-                        : `<span class="text-gray-500 text-xs italic">-</span>`;
-                    
-                    html += `
-                    <tr class="border-b border-white/5 hover:bg-white/5 transition">
-                        <td class="p-4 font-semibold">${sub.nama}</td>
-                        <td class="p-4">${sub.kelompok}</td>
-                        <td class="p-4 text-center">${quizBadge}</td>
-                        <td class="p-4 text-center">${statusBadge}</td>
-                        <td class="p-4 text-right flex justify-end gap-2">
-                            <button onclick="openModalNilai(${sub.id})" class="bg-earth hover:bg-earth-light text-white px-3 py-1 rounded text-xs transition tooltip" title="Beri Nilai">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button onclick="deleteSubmission(${sub.id})" class="bg-red-800/80 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition tooltip" title="Hapus Siswa">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </td>
-                    </tr>`;
-                });
-            }
-            tbody.innerHTML = html;
-        }
-
-        function submitPenilaian(e) {
-            e.preventDefault();
-            const id = parseInt(document.getElementById('m_n_id').value);
-            const skor = document.getElementById('m_n_skor').value;
-            const feedback = document.getElementById('m_n_feedback').value;
-
-            const subIndex = submissions.findIndex(s => s.id === id);
-            if(subIndex > -1) {
-                submissions[subIndex].status = "Dinilai";
-                submissions[subIndex].skor = parseInt(skor);
-                submissions[subIndex].feedback = feedback;
-            }
-
-            showToast("Penilaian berhasil disimpan!", "success");
-            closeModal('modalNilai');
-            renderGuruTable();
-        }
-
-        function deleteSubmission(id) {
-            if(confirm("Yakin ingin menghapus data siswa ini?")) {
-                submissions = submissions.filter(s => s.id !== id);
-                renderGuruTable();
-                showToast("Data siswa berhasil dihapus.", "success");
-            }
-        }
-
-        function deleteAllSubmissions() {
-            if(confirm("PERINGATAN! Anda yakin ingin menghapus SEMUA data siswa? Tindakan ini tidak dapat dibatalkan.")) {
-                submissions = [];
-                renderGuruTable();
-                showToast("Seluruh data telah dikosongkan.", "success");
-            }
-        }
-
-        /* =========================================
-           9. PAPAN NILAI LOGIC
-        ========================================= */
-        function renderNilaiTable() {
-            const tbody = document.getElementById('nilaiTableBody');
-            let html = '';
-            
-            // Tampilkan semua yg sudah memiliki nilai Kuis ATAU nilai Proyek (Status Dinilai)
-            const visibleSubs = submissions.filter(s => s.status === "Dinilai" || s.quizScore !== null)
-                .sort((a,b) => {
-                    const totalA = (a.quizScore || 0) + (a.skor || 0);
-                    const totalB = (b.quizScore || 0) + (b.skor || 0);
-                    return totalB - totalA;
-                });
-
-            if(visibleSubs.length === 0) {
-                html = `<tr><td colspan="5" class="p-6 text-center text-gray-400 italic">Belum ada data nilai yang masuk.</td></tr>`;
-            } else {
-                visibleSubs.forEach((sub, index) => {
-                    const quizText = sub.quizScore !== null ? `<span class="font-bold text-lg text-green-400">${sub.quizScore}</span>` : '<span class="text-gray-500 italic text-sm">Belum</span>';
-                    const skorText = sub.skor !== null ? `<span class="font-bold text-lg text-blue-400">${sub.skor}</span>` : '<span class="text-gray-500 italic text-sm">Menunggu Guru</span>';
-                    const fbText = sub.feedback ? `"${sub.feedback}"` : '<span class="text-gray-500 italic text-sm">-</span>';
-
-                    let rankIcon = '';
-                    if(index === 0) rankIcon = '<i class="fa-solid fa-medal text-yellow-400 mr-2"></i>';
-                    else if(index === 1) rankIcon = '<i class="fa-solid fa-medal text-gray-300 mr-2"></i>';
-                    else if(index === 2) rankIcon = '<i class="fa-solid fa-medal text-amber-700 mr-2"></i>';
-
-                    html += `
-                    <tr class="hover:bg-white/5 transition">
-                        <td class="p-4 font-semibold">${rankIcon}${sub.nama}</td>
-                        <td class="p-4">${sub.kelompok}</td>
-                        <td class="p-4 text-center">${quizText}</td>
-                        <td class="p-4 text-center">${skorText}</td>
-                        <td class="p-4 text-gray-300 italic text-sm">${fbText}</td>
-                    </tr>`;
-                });
-            }
-            tbody.innerHTML = html;
         }
 
     </script>
