@@ -257,31 +257,29 @@
 
         <!-- 4. KUIS EVALUASI -->
         <section id="kuis" class="page-section">
-            <div class="max-w-4xl mx-auto glass p-6 md:p-8 rounded-2xl">
-                <div class="text-center mb-8 border-b border-white/10 pb-6">
-                    <h2 class="text-3xl font-heading font-bold text-alert-light"><i class="fa-solid fa-list-check mr-2"></i> Kuis HOTS Analisis Data</h2>
-                    <p class="text-gray-400 text-sm mt-2 mb-4">Jawablah 20 pertanyaan berikut untuk menguji pemahaman Anda. Pastikan identitas sama dengan form refleksi.</p>
-                    <div class="inline-block bg-red-900/40 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">
-                        <i class="fa-solid fa-shield-halved mr-1"></i> Sistem Anti-Kecurangan Aktif: Dilarang Berpindah Layar
+            <form id="kuisForm" onsubmit="submitKuis(event, false)">
+                
+                <!-- STEP 1: LOGIN KUIS -->
+                <div id="kuis-step-1" class="max-w-xl mx-auto glass p-8 rounded-2xl text-center slide-up mt-10">
+                    <div class="w-20 h-20 bg-forest/30 border border-forest mx-auto rounded-full flex items-center justify-center mb-6">
+                        <i class="fa-solid fa-user-graduate text-3xl text-forest-light"></i>
                     </div>
-                </div>
-
-                <form id="kuisForm" onsubmit="submitKuis(event, false)">
-                    <!-- Identitas -->
-                    <div class="bg-black/20 p-6 rounded-xl border border-white/10 mb-8">
-                        <h3 class="text-xl font-semibold mb-4 text-forest-light">Data Diri (Kuis)</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <h2 class="text-3xl font-heading font-bold mb-2 text-white">Login Peserta Kuis</h2>
+                    <p class="text-gray-400 text-sm mb-8">Silakan lengkapi data diri Anda untuk mengakses soal Kuis HOTS Analisis Data.</p>
+                    
+                    <div class="space-y-5 text-left bg-black/20 p-6 rounded-xl border border-white/5">
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-gray-300">Nama Lengkap Siswa</label>
+                            <input type="text" id="k_nama" required class="w-full glass-input rounded-lg px-4 py-3" placeholder="Contoh: Budi Santoso">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
-                                <input type="text" id="k_nama" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="Nama Anda">
+                                <label class="block text-sm font-medium mb-1 text-gray-300">No Absen</label>
+                                <input type="number" id="k_absen" required class="w-full glass-input rounded-lg px-4 py-3" placeholder="01">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium mb-1">No Absen</label>
-                                <input type="number" id="k_absen" required class="w-full glass-input rounded-lg px-4 py-2" placeholder="01">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium mb-1">Kelompok</label>
-                                <select id="k_kelompok" required class="w-full glass-input rounded-lg px-4 py-2">
+                                <label class="block text-sm font-medium mb-1 text-gray-300">Kelompok</label>
+                                <select id="k_kelompok" required class="w-full glass-input rounded-lg px-4 py-3">
                                     <option value="" disabled selected>Pilih...</option>
                                     <option value="Kelompok 1" class="text-black">Kelompok 1</option>
                                     <option value="Kelompok 2" class="text-black">Kelompok 2</option>
@@ -292,18 +290,35 @@
                         </div>
                     </div>
 
-                    <!-- Soal Kuis Container -->
+                    <div class="mt-8">
+                        <button type="button" onclick="startQuizStep()" class="w-full bg-forest hover:bg-forest-light text-white px-6 py-4 rounded-xl font-bold text-lg transition shadow-lg flex justify-center items-center gap-2">
+                            Mulai Kuis <i class="fa-solid fa-arrow-right-to-bracket ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: SOAL KUIS (Awalnya Disembunyikan) -->
+                <div id="kuis-step-2" class="max-w-4xl mx-auto glass p-6 md:p-8 rounded-2xl hidden">
+                    <div class="text-center mb-8 border-b border-white/10 pb-6">
+                        <h2 class="text-3xl font-heading font-bold text-alert-light"><i class="fa-solid fa-list-check mr-2"></i> Kuis HOTS Analisis Data</h2>
+                        <p class="text-gray-300 mt-2 mb-4 font-medium" id="k_display_nama">Peserta: -</p>
+                        <div class="inline-block bg-red-900/40 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Sistem Anti-Kecurangan Aktif: Dilarang Berpindah Layar
+                        </div>
+                    </div>
+
                     <div id="quizContainer" class="space-y-8">
                         <!-- Soal di-inject via JavaScript -->
                     </div>
 
                     <div class="mt-10 border-t border-white/10 pt-6 text-center">
-                        <button type="submit" id="btnSubmitKuis" class="bg-alert hover:bg-alert-dark text-white px-10 py-3 rounded-lg font-bold text-lg transition shadow-lg w-full md:w-auto">
+                        <button type="submit" id="btnSubmitKuis" class="bg-alert hover:bg-alert-dark text-white px-10 py-4 rounded-xl font-bold text-lg transition shadow-lg w-full md:w-auto">
                             <i class="fa-solid fa-flag-checkered mr-2"></i> Kumpulkan Kuis
                         </button>
                     </div>
-                </form>
-            </div>
+                </div>
+
+            </form>
         </section>
 
         <!-- 5. RUANG REFLEKSI -->
@@ -621,9 +636,13 @@
         let cheatCount = 0;
         const MAX_CHEATS = 3;
         let isCheatingHandled = false;
+        let isQuizActive = false; // Penanda apakah siswa sedang aktif di halaman soal
 
         function handleCheatDetected() {
-            // Hanya deteksi jika user sedang aktif berada di bagian "Kuis"
+            // Hanya aktif jika siswa SEDANG mengerjakan soal kuis (sudah melewati halaman login)
+            if (!isQuizActive) return;
+            
+            // Verifikasi tab mana yang sedang dilihat
             if (!document.getElementById('kuis').classList.contains('active')) return;
             if (isCheatingHandled) return;
 
@@ -957,6 +976,34 @@
         /* =========================================
            7. FORM LOGIC (KUIS & REFLEKSI)
         ========================================= */
+
+        function startQuizStep() {
+            const nama = document.getElementById('k_nama').value.trim();
+            const absen = document.getElementById('k_absen').value;
+            const kelompok = document.getElementById('k_kelompok').value;
+
+            if(!nama || !absen || !kelompok) {
+                showToast("Harap lengkapi semua Data Diri terlebih dahulu!", "error");
+                return;
+            }
+
+            // Tampilkan nama di heading
+            document.getElementById('k_display_nama').innerText = `Peserta: ${nama} (${kelompok})`;
+
+            // Sembunyikan login, tampilkan soal kuis
+            document.getElementById('kuis-step-1').classList.add('hidden');
+            document.getElementById('kuis-step-2').classList.remove('hidden');
+            document.getElementById('kuis-step-2').classList.add('fade-in');
+            
+            // Aktifkan tracking Anti-Cheat
+            isQuizActive = true; 
+            showToast("Selamat mengerjakan! Kerjakan dengan fokus.", "success");
+            
+            // Scroll sedikit ke atas agar nyaman
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
         async function submitKuis(e, isForced = false) {
             if(e) e.preventDefault();
             const btn = document.getElementById('btnSubmitKuis');
@@ -972,14 +1019,6 @@
                 if(!nama) nama = "Anonim (Pelanggaran Sistem)";
                 if(!absen) absen = "00";
                 if(!kelompok) kelompok = "Kelompok 1";
-            } else {
-                // Mencegah submit jika identitas kosong pada pengumpulan normal
-                if(!nama || !absen || !kelompok) {
-                    showToast("Harap isi Data Diri terlebih dahulu!", "error");
-                    btn.innerHTML = '<i class="fa-solid fa-flag-checkered mr-2"></i> Kumpulkan Kuis';
-                    btn.disabled = false;
-                    return;
-                }
             }
 
             // Calculate Score
@@ -1015,9 +1054,16 @@
                     });
                 }
 
-                cheatCount = 0; // Reset anti-cheat agar aman
+                cheatCount = 0; 
+                isQuizActive = false; // Matikan tracking karena sudah kumpul
+                
                 showToast(`Kuis Selesai! Skor Anda: ${finalScore}`, "success");
                 document.getElementById('kuisForm').reset();
+                
+                // Reset ke view awal untuk siswa berikutnya
+                document.getElementById('kuis-step-2').classList.add('hidden');
+                document.getElementById('kuis-step-1').classList.remove('hidden');
+
                 setTimeout(() => navigate('nilai'), 2000);
 
             } catch (error) {
